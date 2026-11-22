@@ -5,7 +5,7 @@
   "description": "MJF Center Visit Form",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"No tests configured\"",
+  "test": "node -e \"console.log('No tests configured')\"",
     "start": "node server.js",
     "dev": "node server.js"
   },
