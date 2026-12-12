@@ -46,7 +46,7 @@ app.post("/api/visitors", async (req, res) => {
             });
         }
 
-        const pool = await sql.connect();
+        const pool = await connectDB();
 
         await pool.request()
             .input("name", sql.NVarChar(100), name)
@@ -192,20 +192,12 @@ app.get("/api/admin/visitors", requireAdmin, async (req, res) => {
     }
 });
 
-async function startServer() {
-    try {
-        await connectDB();
+app.listen(PORT, "0.0.0.0", () => {
+    console.log(`MJF Center Visit Server running on port ${PORT}`);
 
-        const PORT = process.env.PORT || 5000;
-
-        app.listen(PORT, "0.0.0.0", () => {
-            console.log(`Server running on port ${PORT}`);
-        });
-
-    } catch (error) {
-        console.error("Server startup failed:", error.message);
-        process.exit(1);
-    }
-}
-
-startServer();
+    connectDB().catch(error => {
+        console.error(
+            "Database unavailable. Website server is still running."
+        );
+    });
+});
