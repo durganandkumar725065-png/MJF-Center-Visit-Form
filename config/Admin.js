@@ -1,5 +1,6 @@
 
-const API = "http://localhost:5000/api/admin";
+const API = "/api/admin";
+
 const loginPanel = document.getElementById("loginPanel");
 const dashboard = document.getElementById("dashboard");
 const loginForm = document.getElementById("loginForm");
@@ -18,7 +19,9 @@ function cell(value) {
 
 async function apiFetch(path) {
     const response = await fetch(API + path, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
     });
 
     if (response.status === 401) {
@@ -42,7 +45,9 @@ loginForm.addEventListener("submit", async (event) => {
     try {
         const response = await fetch(`${API}/login`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json"
+            },
             body: JSON.stringify({
                 username: document.getElementById("username").value,
                 password: document.getElementById("password").value
@@ -57,11 +62,13 @@ loginForm.addEventListener("submit", async (event) => {
 
         token = data.token;
         document.getElementById("password").value = "";
+
         loginPanel.hidden = true;
         dashboard.hidden = false;
 
         await loadStats();
         await loadVisitors();
+
     } catch (error) {
         loginMessage.textContent = error.message;
     }
@@ -82,7 +89,9 @@ async function loadVisitors() {
     visitorRows.replaceChildren();
 
     try {
-        const search = document.getElementById("searchInput").value.trim();
+        const search =
+            document.getElementById("searchInput").value.trim();
+
         currentRecords = await apiFetch(
             "/visitors?search=" + encodeURIComponent(search)
         );
@@ -111,23 +120,27 @@ async function loadVisitors() {
 
         recordMessage.textContent =
             `${currentRecords.length} record(s) found.`;
+
     } catch (error) {
         recordMessage.textContent = error.message;
     }
 }
 
 document.getElementById("searchButton").addEventListener(
-    "click", loadVisitors
+    "click",
+    loadVisitors
 );
 
-document.getElementById("searchInput").addEventListener("keydown", event => {
-    if (event.key === "Enter") loadVisitors();
-});
+document.getElementById("searchInput").addEventListener(
+    "keydown",
+    event => {
+        if (event.key === "Enter") loadVisitors();
+    }
+);
 
 function csvValue(value) {
     let text = value == null ? "" : String(value);
 
-    // Protect spreadsheet users from formula injection.
     if (/^[\s]*[=+\-@]/.test(text)) {
         text = "'" + text;
     }
@@ -136,87 +149,96 @@ function csvValue(value) {
 }
 
 function downloadCSV() {
-  const table = document.getElementById("visitorsTable");
+    const table = document.getElementById("visitorsTable");
 
-  if (!table || table.rows.length <= 1) {
-    alert("No visitor data available to download.");
-    return;
-  }
-
-  const csv = Array.from(table.rows)
-    .map(row =>
-      Array.from(row.cells)
-        .map(cell => {
-          let value = cell.innerText.trim();
-
-          // Prevent spreadsheet formula injection
-          if (/^[=+\-@\t\r]/.test(value)) {
-            value = "'" + value;
-          }
-
-          return '"' + value.replace(/"/g, '""') + '"';
-        })
-        .join(",")
-    )
-    .join("\r\n");
-
-  const blob = new Blob(["\uFEFF" + csv], {
-    type: "text/csv;charset=utf-8;"
-  });
-
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = "MJF_Visitors.csv";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-
-
-
-document.getElementById("exportButton").addEventListener("click", () => {
-    if (!currentRecords.length) {
-        recordMessage.textContent = "No records available to export.";
+    if (!table || table.rows.length <= 1) {
+        alert("No visitor data available to download.");
         return;
     }
 
-    const columns = [
-        "id", "name", "email", "phone", "age", "qualification",
-        "district", "purpose", "course", "feedback", "visit_date"
-    ];
+    const csv = Array.from(table.rows)
+        .map(row =>
+            Array.from(row.cells)
+                .map(cell => {
+                    let value = cell.innerText.trim();
 
-    const lines = [
-        columns.join(","),
-        ...currentRecords.map(record =>
-            columns.map(key => csvValue(record[key])).join(",")
+                    if (/^[=+\-@\t\r]/.test(value)) {
+                        value = "'" + value;
+                    }
+
+                    return '"' + value.replace(/"/g, '""') + '"';
+                })
+                .join(",")
         )
-    ];
+        .join("\r\n");
 
-    const blob = new Blob(
-        ["\uFEFF" + lines.join("\r\n")],
-        { type: "text/csv;charset=utf-8;" }
-    );
+    const blob = new Blob(["\uFEFF" + csv], {
+        type: "text/csv;charset=utf-8;"
+    });
 
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
+
     link.href = url;
-    link.download = "MJF_Visitor_Records.csv";
+    link.download = "MJF_Visitors.csv";
+
+    document.body.appendChild(link);
     link.click();
-    URL.revokeObjectURL(url);
-});
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+document.getElementById("exportButton").addEventListener(
+    "click",
+    () => {
+        if (!currentRecords.length) {
+            recordMessage.textContent =
+                "No records available to export.";
+            return;
+        }
+
+        const columns = [
+            "id", "name", "email", "phone", "age",
+            "qualification", "district", "purpose",
+            "course", "feedback", "visit_date"
+        ];
+
+        const lines = [
+            columns.join(","),
+            ...currentRecords.map(record =>
+                columns.map(key => csvValue(record[key])).join(",")
+            )
+        ];
+
+        const blob = new Blob(
+            ["\uFEFF" + lines.join("\r\n")],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "MJF_Visitor_Records.csv";
+        link.click();
+
+        URL.revokeObjectURL(url);
+    }
+);
 
 function logout() {
     token = "";
     currentRecords = [];
+
     dashboard.hidden = true;
     loginPanel.hidden = false;
+
     visitorRows.replaceChildren();
     recordMessage.textContent = "";
 }
 
-document.getElementById("logoutButton").addEventListener("click", logout);
+document.getElementById("logoutButton").addEventListener(
+    "click",
+    logout
+);
