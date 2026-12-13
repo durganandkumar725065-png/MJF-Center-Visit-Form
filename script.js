@@ -21,7 +21,7 @@ visitForm.addEventListener("submit", async function (event) {
     successMessage.textContent = "Submitting your details...";
 
     try {
-        const response = await fetch("http://localhost:5000/api/visitors", {
+        const response = await fetch("/api/visitors", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(visitorData)
