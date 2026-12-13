@@ -174,3 +174,119 @@ footer {
         font-size: 19px;
     }
 }
+
+
+
+/* =====================================
+   MJF ADMIN - FIRE TRUCK RED THEME
+   Background only - Existing layout safe
+===================================== */
+
+body {
+    background:
+        radial-gradient(
+            circle at 85% 80%,
+            rgba(255, 65, 20, 0.30),
+            transparent 35%
+        ),
+        radial-gradient(
+            circle at 10% 10%,
+            rgba(180, 0, 0, 0.35),
+            transparent 40%
+        ),
+        linear-gradient(
+            135deg,
+            #160609,
+            #39090e,
+            #17080b,
+            #5b1010,
+            #19070a
+        ) !important;
+
+    background-size: 250% 250% !important;
+    background-attachment: fixed !important;
+    animation: mjfFireBackground 18s ease infinite;
+    position: relative;
+}
+
+/* Fire truck watermark */
+body::before {
+    content: "🚒";
+    position: fixed;
+    right: 3%;
+    bottom: 3%;
+    font-size: clamp(150px, 28vw, 390px);
+    opacity: 0.13;
+    filter: drop-shadow(0 0 25px #ff3300);
+    pointer-events: none;
+    z-index: 0;
+    animation: mjfTruckGlow 4s ease-in-out infinite alternate;
+}
+
+/* Fire glow overlay */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+
+    background:
+        radial-gradient(
+            ellipse at bottom,
+            rgba(255, 65, 0, 0.15),
+            transparent 55%
+        );
+
+    animation: mjfFireGlow 6s ease-in-out infinite alternate;
+}
+
+/* Keep dashboard content above background */
+body > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Moving red background */
+@keyframes mjfFireBackground {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+/* Fire truck glow */
+@keyframes mjfTruckGlow {
+    from {
+        transform: translateY(0);
+        opacity: 0.10;
+    }
+    to {
+        transform: translateY(-12px);
+        opacity: 0.20;
+    }
+}
+
+/* Fire light animation */
+@keyframes mjfFireGlow {
+    from {
+        opacity: 0.45;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Accessibility: reduce animation if requested */
+@media (prefers-reduced-motion: reduce) {
+    body,
+    body::before,
+    body::after {
+        animation: none !important;
+    }
+}
